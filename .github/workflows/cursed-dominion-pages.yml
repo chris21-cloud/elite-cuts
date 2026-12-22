@@ -32,10 +32,14 @@ jobs:
         run: npm ci
       - name: Build game
         run: npm run build
+      - name: Stage game under its project URL
+        run: |
+          mkdir -p ../_site/cursed-dominion-clean
+          cp -R dist/. ../_site/cursed-dominion-clean/
       - name: Upload Pages artifact
         uses: actions/upload-pages-artifact@v3
         with:
-          path: cursed-dominion-clean/dist
+          path: _site
   deploy:
     environment:
       name: github-pages
