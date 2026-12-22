@@ -1,0 +1,62 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Cursed Dominion — World Preview</title>
+<style>
+:root{color-scheme:dark}*{box-sizing:border-box}html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#070912;color:#eef1ff;font-family:Inter,ui-sans-serif,system-ui,Segoe UI,sans-serif}
+#view{position:fixed;inset:0}canvas{display:block}
+.hud{position:fixed;z-index:2;pointer-events:none}.top{top:22px;left:24px}.brand{font-size:11px;letter-spacing:.32em;color:#a6a9c8}.brand b{color:#e7d9ff}.name{font-size:clamp(25px,4vw,43px);font-weight:850;letter-spacing:-.05em;margin-top:6px;text-shadow:0 3px 22px #000}.sub{font-size:12px;color:#a6acc6;margin-top:4px;letter-spacing:.12em}
+.panel{right:20px;top:20px;width:230px;padding:16px;border:1px solid #ffffff20;border-radius:14px;background:#0b1020c9;backdrop-filter:blur(12px);box-shadow:0 12px 50px #0007}.panel h3{font-size:10px;letter-spacing:.2em;color:#a9a6ca;margin:0 0 12px}.stat{display:flex;justify-content:space-between;font-size:12px;padding:7px 0;border-bottom:1px solid #ffffff12}.stat span:last-child{color:#d7c5ff}.hint{position:fixed;bottom:20px;left:50%;transform:translateX(-50%);padding:11px 16px;border:1px solid #ffffff24;border-radius:99px;background:#090d1bcc;color:#c6cbe0;font-size:11px;letter-spacing:.04em;white-space:nowrap;backdrop-filter:blur(10px)}.hint strong{color:#fff}.bottom{bottom:22px;left:24px;color:#818aa9;font-size:10px;letter-spacing:.16em}.tag{color:#c8a7ff}
+@media(max-width:650px){.panel{top:auto;bottom:65px;right:12px;width:170px;padding:11px}.top{top:14px;left:14px}.hint{bottom:12px;font-size:9px}.bottom{display:none}}
+</style>
+</head>
+<body><div id="view"></div>
+<div class="hud top"><div class="brand">ASTRA PRESENTS <b> / WORLD BUILD 001</b></div><div class="name">CURSED DOMINION</div><div class="sub">THE SHATTERED CAPITAL · OPEN WORLD PREVIEW</div></div>
+<div class="hud panel"><h3>SECTOR INTEL</h3><div class="stat"><span>LOCATION</span><span id="loc">Central District</span></div><div class="stat"><span>WORLD STATE</span><span>Unsealed</span></div><div class="stat"><span>CURSED ENERGY</span><span>87%</span></div><div class="stat"><span>DISCOVERED</span><span>04 / 12</span></div></div>
+<div class="bottom">3D ENVIRONMENT PROTOTYPE <span class="tag">● LIVE</span></div>
+<div class="hint"><strong>DRAG</strong> rotate · <strong>SCROLL</strong> zoom · <strong>W A S D</strong> move · <strong>R</strong> reset view</div>
+<script type="module">
+import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js';
+import { OrbitControls } from 'https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/controls/OrbitControls.js';
+const mount=document.querySelector('#view');
+const scene=new THREE.Scene();scene.background=new THREE.Color(0x080b16);scene.fog=new THREE.FogExp2(0x080b16,.010);
+const camera=new THREE.PerspectiveCamera(55,innerWidth/innerHeight,.1,500);camera.position.set(55,55,75);
+const renderer=new THREE.WebGLRenderer({antialias:true});renderer.setPixelRatio(Math.min(devicePixelRatio,2));renderer.setSize(innerWidth,innerHeight);renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;renderer.outputColorSpace=THREE.SRGBColorSpace;mount.appendChild(renderer.domElement);
+const controls=new OrbitControls(camera,renderer.domElement);controls.target.set(0,4,0);controls.enableDamping=true;controls.maxPolarAngle=Math.PI*.48;controls.minDistance=18;controls.maxDistance=145;
+scene.add(new THREE.HemisphereLight(0x9ba9ff,0x17111f,2.0));
+const moon=new THREE.DirectionalLight(0xbac5ff,3.2);moon.position.set(-35,70,25);moon.castShadow=true;moon.shadow.mapSize.set(2048,2048);moon.shadow.camera.left=-100;moon.shadow.camera.right=100;moon.shadow.camera.top=100;moon.shadow.camera.bottom=-100;scene.add(moon);
+const warm=new THREE.PointLight(0xff694f,90,70);warm.position.set(10,12,8);scene.add(warm);
+const ground=new THREE.Mesh(new THREE.PlaneGeometry(220,220),new THREE.MeshStandardMaterial({color:0x171b29,roughness:1}));ground.rotation.x=-Math.PI/2;ground.receiveShadow=true;scene.add(ground);
+const grid=new THREE.GridHelper(220,44,0x35314e,0x22263a);grid.position.y=.03;scene.add(grid);
+function mat(c,rough=.8,metal=0){return new THREE.MeshStandardMaterial({color:c,roughness:rough,metalness:metal})}
+const road=mat(0x252a39),side=mat(0x4b4c5d),stone=mat(0x34384b),dark=mat(0x171b2c),glass= new THREE.MeshStandardMaterial({color:0x526d91,metalness:.55,roughness:.25,emissive:0x101b30}),glow=new THREE.MeshStandardMaterial({color:0x9d62ff,emissive:0x5d1dbb,emissiveIntensity:2});
+function box(x,y,z,w,h,d,m){const o=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),m);o.position.set(x,y,z);o.castShadow=true;o.receiveShadow=true;scene.add(o);return o}
+function label(txt,x,y,z,color='#d8c7ff'){const c=document.createElement('canvas'),ctx=c.getContext('2d');c.width=512;c.height=128;ctx.font='bold 42px sans-serif';ctx.textAlign='center';ctx.fillStyle=color;ctx.shadowColor='#a45cff';ctx.shadowBlur=18;ctx.fillText(txt,256,76);const t=new THREE.CanvasTexture(c);const s=new THREE.Sprite(new THREE.SpriteMaterial({map:t,transparent:true,depthTest:false}));s.position.set(x,y,z);s.scale.set(18,4.5,1);scene.add(s)}
+// Crossroads and broad avenues
+box(0,.08,0,18,.15,220,road);box(0,.09,0,220,.15,18,road);
+for(let i=-100;i<=100;i+=8){box(0,.18,i,.22,.03,2.8,mat(0xb7a9c8));box(i,.18,0,2.8,.03,.22,mat(0xb7a9c8))}
+for(let s of [-1,1]){box(s*11,.18,0,2,.18,220,side);box(0,.18,s*11,220,.18,2,side)}
+// City blocks with varied architecture
+let seed=42;function rnd(){seed=(seed*1664525+1013904223)>>>0;return seed/4294967296}
+for(let gx=-4;gx<=4;gx++)for(let gz=-4;gz<=4;gz++){if(Math.abs(gx)<=1||Math.abs(gz)<=1)continue;let x=gx*23+(rnd()-.5)*3,z=gz*23+(rnd()-.5)*3;let w=8+rnd()*8,d=8+rnd()*8,h=7+rnd()*25;
+const b=box(x,h/2,z,w,h,d,[stone,dark,mat(0x41465c),mat(0x292e42)][Math.floor(rnd()*4)]);
+if(rnd()>.35){for(let yy=4;yy<h;yy+=4){let strip=box(x,yy,z+d/2+.03,w*.72,.55,.08,glass);strip.castShadow=false}}
+if(rnd()>.55){box(x,h+1,z,w*.32,2,d*.32,mat(0x24283a));}
+}
+// Central shrine and torii-like gate
+const shrine=box(0,5,0,14,10,14,mat(0x4a344b));box(0,10.3,0,17,1,17,mat(0x211d31));box(0,12,0,11,2,11,mat(0x8d354b));box(0,14,0,2,4,2,glow);
+for(let x of [-6,6]){box(x,5,8,1,10,1,mat(0x9c3d50));box(x,10.2,8,2,1,1.5,mat(0xb55a65))}
+label('THE VEIL SHRINE',0,19,0,'#ffd1df');
+// Cursed rift rings
+for(let [x,z,r] of [[-34,-30,7],[42,35,9],[52,-48,6]]){const ring=new THREE.Mesh(new THREE.TorusGeometry(r,.28,12,64),glow);ring.position.set(x,5,z);ring.rotation.x=Math.PI/2;scene.add(ring);const beam=new THREE.Mesh(new THREE.CylinderGeometry(.12,.8,13,12,1,true),new THREE.MeshBasicMaterial({color:0x8b3cff,transparent:true,opacity:.2,side:THREE.DoubleSide}));beam.position.set(x,6.5,z);scene.add(beam);}
+// Park and water basin
+const park=box(-48,.12,5,28,.2,34,mat(0x263d3c));const water=new THREE.Mesh(new THREE.CircleGeometry(8,48),new THREE.MeshStandardMaterial({color:0x243e64,metalness:.45,roughness:.2,emissive:0x10264a}));water.rotation.x=-Math.PI/2;water.position.set(-48,.25,5);scene.add(water);
+for(let i=0;i<18;i++){let x=-60+rnd()*24,z=-9+rnd()*28;let trunk=new THREE.Mesh(new THREE.CylinderGeometry(.25,.4,3,7),mat(0x46323b));trunk.position.set(x,1.5,z);scene.add(trunk);let crown=new THREE.Mesh(new THREE.IcosahedronGeometry(2.2,1),mat(0x31594e));crown.position.set(x,4,z);scene.add(crown)}
+label('FORGOTTEN GARDEN',-48,13,5,'#a7e6ce');label('EASTERN WARD',57,23,55);label('OLD CITY',-62,27,-55);
+// Floating motes
+const pts=[];for(let i=0;i<180;i++)pts.push((rnd()-.5)*180,1+rnd()*28,(rnd()-.5)*180);const geo=new THREE.BufferGeometry();geo.setAttribute('position',new THREE.Float32BufferAttribute(pts,3));scene.add(new THREE.Points(geo,new THREE.PointsMaterial({color:0xb58cff,size:.42,transparent:true,opacity:.7})));
+const keys={};addEventListener('keydown',e=>{keys[e.key.toLowerCase()]=true;if(e.key.toLowerCase()==='r'){camera.position.set(55,55,75);controls.target.set(0,4,0)}});addEventListener('keyup',e=>keys[e.key.toLowerCase()]=false);
+function animate(){requestAnimationFrame(animate);let v=new THREE.Vector3();if(keys.w)v.z-=1;if(keys.s)v.z+=1;if(keys.a)v.x-=1;if(keys.d)v.x+=1;if(v.lengthSq()){v.normalize().multiplyScalar(.65);camera.position.add(v);controls.target.add(v)}controls.update();renderer.render(scene,camera)}animate();
+addEventListener('resize',()=>{camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();renderer.setSize(innerWidth,innerHeight)});
+</script></body></html>
