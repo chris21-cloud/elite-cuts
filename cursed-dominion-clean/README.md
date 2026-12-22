@@ -1,31 +1,43 @@
-# Cursed Dominion — Reforged
+# CURSED DOMINION — Echoes of the Veil
 
-A clean, separate browser-based 3D action RPG foundation for the Cursed Dominion project.
+A Cursed Dominion adaptation built on the open-source **Veilspire** browser RPG engine by Lunaneco.
 
 ## Play
 https://chris21-cloud.github.io/elite-cuts/cursed-dominion-clean/
 
-## Source
-- `index.html` — complete Three.js prototype, UI, world, player, enemies, combat and controls.
+## What this build includes
+The original Veilspire game systems and world are retained as the foundation:
+- Procedural 3D fantasy valley with castle, village, ruins and cavern
+- Third-person exploration, swimming, flight and lock-on combat
+- Spells, enemies, boss encounter, quests and dialogue
+- Equipment, crafting, inventory and progression
+- North-up world map/minimap with player, quest, treasure and enemy markers
+- Weather, day/night cycle, ambient audio and world effects
+- PC keyboard/mouse controls and mobile touch controls
+- Local browser save data
 
-## Current prototype
-- Third-person 3D camera with mouse orbit and zoom
-- Procedural anime-inspired player and enemy characters
-- Sword combo attacks, dodge, Arc Wave and Veil Burst
-- Enemy pursuit and melee combat, including an elite enemy
-- Shrine, ruined city blocks, garden lake and portal landmarks
-- Quest giver, first quest, XP, levels, vitality, arcane energy and currency
-- Keyboard/mouse and touch controls
+Cursed Dominion branding has been added while preserving the original world layout and gameplay foundation. Future expansion can add original cursed shrines, rift events, anime character styles, weapons, bosses and story chapters without losing the map.
 
-## Controls
-- WASD: move
-- Shift: sprint
-- Space: dodge
-- Mouse: rotate camera; wheel: zoom
-- Left click or J: sword combo
-- Q: Arc Wave
-- E: Veil Burst
-- F: interact
+## Run locally
+Requirements: Node.js 22.12+ (or supported Node 20.19+) and npm.
 
-## Notes
-This is the clean playable foundation, not a finished production RPG. It uses Three.js from jsDelivr, so an internet connection and WebGL-capable browser are required. Character meshes and animations are currently procedural placeholders; the next development phase is to replace them with licensed rigged anime-style models, proper animation clips, sound, boss encounters, additional zones and persistence.
+```bash
+npm ci
+npm run dev
+```
+
+Production build:
+```bash
+npm run build
+```
+
+## GitHub Pages
+The repository-level workflow builds this folder with Vite and deploys the generated `dist/` directory. In the repository Settings → Pages, set the publishing source to **GitHub Actions**.
+
+## Upstream project and license
+This project includes source code adapted from **Veilspire** by **Lunaneco**:
+https://github.com/Lunaneco/veilspire
+
+Veilspire is released under the MIT License. The original MIT license and third-party notices are retained in this folder. This adaptation is independent and is not affiliated with or endorsed by the original author. Please preserve the upstream copyright and license notices when redistributing.
+
+The upstream repository's optional promotional MP4 files were not copied; they are not needed to run the game.
