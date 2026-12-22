@@ -1,21 +1,28 @@
-# Cursed Dominion — World Preview
+# Cursed Dominion — Echoes of the Veil
 
-A browser-based 3D environment prototype for an original anime-inspired open-world action game.
+A playable browser-based 3D fantasy anime action-RPG prototype built with Three.js.
 
-## Run
-Open `cursed-dominion/index.html` in a modern browser with internet access. Three.js is loaded from jsDelivr.
+## Play
+Open the GitHub Pages game at:
+https://chris21-cloud.github.io/elite-cuts/cursed-dominion/
+
+Or open `index.html` in a modern browser with internet access. Three.js is loaded from jsDelivr.
+
+## Gameplay
+- Explore a procedurally arranged shattered capital, shrine, forest garden, lake and cursed rifts.
+- Third-person movement and camera controls.
+- Fight roaming rift creatures and an elite enemy.
+- Arc Blade attack, Arc Slash area spell and Veil Nova ultimate.
+- Health, arcane energy, experience, levels and currency.
+- Meet the wandering keeper and complete the first quest.
+- Minimap, enemy indicators, floating landmarks and mobile touch controls.
 
 ## Controls
-- Drag: orbit camera
-- Scroll: zoom
-- WASD: move camera
-- R: reset camera
+**Desktop:** WASD move · Shift sprint · Mouse drag rotate camera · Mouse click or J attack · Q Arc Slash · E Veil Nova · Space dodge · F interact.
 
-## Current prototype
-- Shattered capital city layout
-- Central Veil Shrine landmark
-- District buildings and avenues
-- Forgotten Garden and water basin
-- Cursed rift landmarks, atmospheric fog and lighting
+**Mobile:** Left virtual joystick to move · drag the world to rotate the camera · on-screen Strike, Q, E and Dodge buttons · tap the keeper prompt to interact.
 
-This is an environment preview, not a finished game.
+## Technical notes
+- Single-page Three.js game; no build step or paid API required.
+- Requires a modern WebGL-capable browser and internet access for the Three.js CDN.
+- This is an expanding indie prototype, not a finished commercial-scale game.
