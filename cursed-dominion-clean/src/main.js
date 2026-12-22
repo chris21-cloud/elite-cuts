@@ -4,6 +4,7 @@ import { World } from './world/World.js';
 import { Player } from './player/Player.js';
 import { ThirdPersonCamera } from './player/ThirdPersonCamera.js';
 import { SpellSystem } from './combat/SpellSystem.js';
+import { DominionVFX } from './combat/DominionVFX.js';
 import { EnemyManager } from './combat/Enemies.js';
 import { HollowWarden } from './combat/Boss.js';
 import { HUD } from './ui/HUD.js';
@@ -36,6 +37,7 @@ const world = new World(engine.scene);
 const player = new Player(engine.scene, world, engine.input, engine.camera);
 const camera = new ThirdPersonCamera(engine.camera, player, world, engine.input);
 const spells = new SpellSystem(engine.scene, world, player, engine.camera, engine.input);
+const dominionVFX = new DominionVFX(engine.scene, player);
 const hud = new HUD(container, player, world.sky, spells);
 const enemies = new EnemyManager(engine.scene, world, player, spells, hud);
 spells.enemies = enemies;
@@ -158,7 +160,10 @@ quests.onReward = (xp) => {
   progression.addXp(xp, 'quest');
   karma.praise(18, 'quest');
 };
-boss.onPhase = (p) => hud.banner('THE WARDEN WAKES', `Phase ${p} — the heartwood burns`);
+boss.onPhase = (p) => {
+  dominionVFX.pulse(2.2);
+  hud.banner('THE WARDEN WAKES', `Phase ${p} — the heartwood burns`);
+};
 boss.onFinisherReady = () => hud.toast('The Warden is broken — press F');
 boss.onDefeated = () => {
   hud.banner('WARDEN FELLED', 'The deep wood exhales');
@@ -217,12 +222,14 @@ let trailTimer = 0;
 
 // The broom arrives in a scatter of sparks rather than blinking into being
 player.onBroomSummoned = () => {
+  dominionVFX.pulse(1.8);
   spells.spawnBurst(player.position.clone().setY(player.position.y + 0.6),
     26, 4, 0xffd27a, 0.8);
 };
 
 // Taking a hit in the air drops you out of the sky
 player.onFlightBroken = () => {
+  dominionVFX.pulse(0.8);
   hud.toast('You are thrown from the broom');
   spells.onShake?.(0.3);
   audio.impact(0.8, player.position);
@@ -248,6 +255,7 @@ spells.onShake = (amt) => { shake = Math.min(shake + amt, 0.7); };
 // A clean parry flashes the word and gives a brief slow-motion beat
 let parrySlow = 0;
 spells.onCounter = () => {
+  dominionVFX.pulse(1.35);
   hud._counterTimer = 0.75;
   parrySlow = 0.28;
   audio.castWhoosh(2.2, player.position);
@@ -272,6 +280,7 @@ engine.addSystem({
     }
     weather.indoors = world.castle.isInsideHall(player.position);
     weather.update(dt, elapsed);
+    dominionVFX.update(dt, elapsed);
     karma.update(dt);
     world.update(dt, elapsed, weather, player.position);
     npcs.weatherState = weather.state;
@@ -345,6 +354,7 @@ engine.addSystem({
         engine.input.wasPressed('KeyF') && boss.startFinisher()) {
       cinematic.t = 0;
       cinematic.active = true;
+      dominionVFX.pulse(2.5);
     }
     // Quick-drink: 1 and 2 use the first two potions carried
     if (engine.input.wasPressed('Digit1')) inventory.use(inventory.potions()[0]);
@@ -458,7 +468,7 @@ if (import.meta.env.DEV) {
   // Development-only handle for teleport, time control, and inspection.
   // It is removed from production builds.
   window.__game = {
-    engine, world, player, camera, spells, enemies, npcs, weather, quests, collectibles, audio, hud,
+    engine, world, player, camera, spells, enemies, npcs, weather, quests, collectibles, audio, hud, dominionVFX,
     progression, charPanel, props, inventory, boss, cinematic, worldState,
     equipment, shop, profiler, dialogue, dialoguePanel, karma, caches, plants, mobile,
     minimap,
