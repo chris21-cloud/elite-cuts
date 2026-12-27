@@ -26,6 +26,11 @@ export class ProceduralPOIs {
     const dummy = new THREE.Object3D();
     const shrineGeo = new THREE.CylinderGeometry(0.48, 0.72, 4.8, 5);
     const crystalGeo = new THREE.OctahedronGeometry(0.9, 0);
+    const shrineShaftGeo = new THREE.CylinderGeometry(0.18, 3.8, 18, 24, 1, true);
+    const shrineShaftMat = new THREE.MeshBasicMaterial({
+      color: 0x9b63ff, transparent: true, opacity: 0.075,
+      blending: THREE.AdditiveBlending, depthWrite: false, side: THREE.DoubleSide,
+    });
     const rockGeo = new THREE.DodecahedronGeometry(1.1, 0);
     const shrineInstances = new THREE.InstancedMesh(shrineGeo, stoneMat, 36);
     const campRockInstances = new THREE.InstancedMesh(rockGeo, darkStoneMat, 48);
@@ -79,6 +84,15 @@ export class ProceduralPOIs {
         crystal.userData.phase = rng() * Math.PI * 2;
         this.group.add(crystal);
         this.shrines.push(crystal);
+        // Soft additive light column: a lightweight volumetric-style shaft
+        // that makes each cursed crystal read through the forest haze.
+        const shaft = new THREE.Mesh(shrineShaftGeo, shrineShaftMat);
+        shaft.position.set(site.x, y + 10.2, site.z);
+        shaft.userData.baseY = y + 10.2;
+        shaft.userData.phase = rng() * Math.PI * 2;
+        shaft.userData.isLightShaft = true;
+        this.group.add(shaft);
+        this.shrines.push(shaft);
         const ring = new THREE.Mesh(new THREE.TorusGeometry(3.2, 0.11, 6, 40),
           new THREE.MeshBasicMaterial({ color: 0x9a55ff, transparent: true, opacity: 0.7 }));
         ring.rotation.x = Math.PI / 2;
@@ -133,7 +147,8 @@ export class ProceduralPOIs {
       const phase = o.userData.phase ?? 0;
       const base = o.userData.baseY ?? o.position.y;
       o.position.y = base + Math.sin(elapsed * 1.25 + phase) * (o.geometry?.type === 'TorusGeometry' ? 0.08 : 0.22);
-      if (o.material?.emissive) o.material.emissiveIntensity = 1.25 + Math.sin(elapsed * 2.1 + phase) * 0.35;
+      if (o.material?.emissive) o.material.emissiveIntensity = 1.65 + Math.sin(elapsed * 2.1 + phase) * 0.5;
+      if (o.userData.isLightShaft) o.material.opacity = 0.055 + (Math.sin(elapsed * 0.8 + phase) * 0.5 + 0.5) * 0.035;
     }
   }
 }
