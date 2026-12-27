@@ -149,7 +149,7 @@ export class HUD {
           text-shadow: 0 0 10px rgba(200,60,40,0.6); }
         #karma.outlawed .kstanding { color: #ff6a4a; animation: fpulse 1.6s ease-in-out infinite; }
       </style>
-      <div id="title">veilspire</div>
+      <div id="title">Cursed Dominion</div>
       <div id="helpbtn" title="Controls">?</div>
       <div id="crosshair"></div>
       <div id="bars">
