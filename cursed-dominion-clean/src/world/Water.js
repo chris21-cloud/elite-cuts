@@ -1,21 +1,36 @@
 import * as THREE from 'three';
-import { WATER_LEVEL, TERRAIN_SIZE } from './Terrain.js';
+import { Reflector } from 'three/addons/objects/Reflector.js';
+import { WATER_LEVEL, LAKE } from './Terrain.js';
 
-// Animated lake surface: normal-perturbed standard material with moving
-// waves in the vertex shader and a fresnel-ish tint. Cheap but convincing
-// at a distance; upgraded to planar reflections in a later pass.
-
+// Lake-sized planar reflection with a translucent animated water layer.
+// Reflection resolution is deliberately reduced on phones to protect frame rate.
 export class Water {
   constructor(scene) {
-    const geo = new THREE.PlaneGeometry(TERRAIN_SIZE, TERRAIN_SIZE, 128, 128);
-    geo.rotateX(-Math.PI / 2);
+    const mobile = window.matchMedia?.('(max-width: 700px)').matches ?? false;
+    const resolution = mobile ? 256 : 512;
+    const lakeGeo = new THREE.CircleGeometry(LAKE.radius * 0.985, 128);
+    lakeGeo.rotateX(-Math.PI / 2);
+
+    this.reflection = new Reflector(lakeGeo, {
+      clipBias: 0.003,
+      textureWidth: resolution,
+      textureHeight: resolution,
+      color: 0x7895a5,
+    });
+    this.reflection.position.set(LAKE.x, WATER_LEVEL, LAKE.z);
+    this.reflection.name = 'Cursed Dominion planar lake reflection';
+    scene.add(this.reflection);
+
+    const overlayGeo = new THREE.CircleGeometry(LAKE.radius * 0.98, 128);
+    overlayGeo.rotateX(-Math.PI / 2);
     const mat = new THREE.MeshStandardMaterial({
-      color: 0x1d4a5e,
-      roughness: 0.15,
-      metalness: 0.55,
+      color: 0x315d70,
+      roughness: 0.19,
+      metalness: 0.32,
       transparent: true,
-      opacity: 0.86,
-      side: THREE.DoubleSide, // visible from underwater
+      opacity: 0.22,
+      depthWrite: false,
+      side: THREE.DoubleSide,
     });
     mat.onBeforeCompile = (shader) => {
       shader.uniforms.uTime = { value: 0 };
@@ -24,8 +39,8 @@ export class Water {
         '#include <begin_vertex>',
         `#include <begin_vertex>
         {
-          float w1 = sin(uTime * 1.1 + position.x * 0.12 + position.z * 0.09) * 0.18;
-          float w2 = sin(uTime * 1.7 - position.x * 0.07 + position.z * 0.16) * 0.12;
+          float w1 = sin(uTime * 1.1 + position.x * 0.12 + position.z * 0.09) * 0.12;
+          float w2 = sin(uTime * 1.7 - position.x * 0.07 + position.z * 0.16) * 0.08;
           transformed.y += w1 + w2;
           vWPos = (modelMatrix * vec4(transformed, 1.0)).xyz;
         }`
@@ -33,18 +48,15 @@ export class Water {
       shader.fragmentShader = 'varying vec3 vWPos;\nuniform float uTime;\n' + shader.fragmentShader.replace(
         '#include <roughnessmap_fragment>',
         `#include <roughnessmap_fragment>
-        {
-          float r1 = sin(dot(vWPos.xz, vec2(1.3, 0.9)) + uTime * 2.1);
-          float r2 = sin(dot(vWPos.xz, vec2(-0.7, 1.7)) - uTime * 1.6);
-          float r3 = sin(dot(vWPos.xz, vec2(0.4, -1.1)) + uTime * 1.1);
-          float ripple = (r1 + r2 + r3) / 3.0;
-          roughnessFactor = clamp(roughnessFactor + ripple * 0.06, 0.05, 0.45);
-        }`
+        float ripple = sin(vWPos.x * 1.3 + vWPos.z * 0.9 + uTime * 2.0)
+                     * sin(vWPos.x * -0.7 + vWPos.z * 1.7 - uTime * 1.6);
+        roughnessFactor = clamp(roughnessFactor + ripple * 0.05, 0.08, 0.42);`
       );
     };
-    this.mesh = new THREE.Mesh(geo, mat);
-    this.mesh.position.y = WATER_LEVEL;
+    this.mesh = new THREE.Mesh(overlayGeo, mat);
+    this.mesh.position.set(LAKE.x, WATER_LEVEL + 0.025, LAKE.z);
     this.mesh.receiveShadow = true;
+    this.mesh.name = 'Animated lake surface';
     scene.add(this.mesh);
   }
 
