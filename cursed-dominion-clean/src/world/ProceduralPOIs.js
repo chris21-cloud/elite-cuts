@@ -28,10 +28,8 @@ export class ProceduralPOIs {
     const crystalGeo = new THREE.OctahedronGeometry(0.9, 0);
     const rockGeo = new THREE.DodecahedronGeometry(1.1, 0);
     const shrineInstances = new THREE.InstancedMesh(shrineGeo, stoneMat, 36);
-    const crystalInstances = new THREE.InstancedMesh(crystalGeo, crystalMat, 12);
     const campRockInstances = new THREE.InstancedMesh(rockGeo, darkStoneMat, 48);
     shrineInstances.castShadow = shrineInstances.receiveShadow = true;
-    crystalInstances.castShadow = true;
     campRockInstances.castShadow = campRockInstances.receiveShadow = true;
     let si = 0, ci = 0, ri = 0;
     const occupied = [...clearings, { x: CASTLE_PLATEAU.x, z: CASTLE_PLATEAU.z, r: CASTLE_PLATEAU.radius + 32 },
@@ -85,6 +83,8 @@ export class ProceduralPOIs {
           new THREE.MeshBasicMaterial({ color: 0x9a55ff, transparent: true, opacity: 0.7 }));
         ring.rotation.x = Math.PI / 2;
         ring.position.set(site.x, y + 0.22, site.z);
+        ring.userData.baseY = y + 0.22;
+        ring.userData.phase = rng() * Math.PI * 2;
         this.group.add(ring);
         this.shrines.push(ring);
       } else {
@@ -122,7 +122,6 @@ export class ProceduralPOIs {
       }
     }
     shrineInstances.count = si;
-    crystalInstances.count = 0; // animated crystals are individual meshes above
     campRockInstances.count = ri;
     this.group.add(shrineInstances, campRockInstances);
     scene.add(this.group);
