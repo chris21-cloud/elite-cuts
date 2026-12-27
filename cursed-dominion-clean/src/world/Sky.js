@@ -38,11 +38,18 @@ void main() {
   vec3 sky = mix(uZenithColor, uHorizonColor, horizonBlend);
   sky = mix(sky, uGroundColor, smoothstep(0.0, -0.25, h));
 
-  // Sun disc + glow
+  // Sun disc, broad atmospheric halo, and a subtle horizon haze.
+  // This analytic scattering approximation gives the valley a volumetric feel
+  // without a costly full-screen ray-march on mobile GPUs.
   float sunDot = dot(dir, uSunDir);
   float disc = smoothstep(0.9993, 0.9997, sunDot);
   float glow = pow(clamp(sunDot, 0.0, 1.0), 32.0) * 0.35;
-  sky += uSunColor * (disc * uSunIntensity + glow * uSunIntensity);
+  float aureole = pow(clamp(sunDot, 0.0, 1.0), 7.5) * 0.11;
+  float wideScatter = pow(clamp(sunDot, 0.0, 1.0), 2.2) * 0.035;
+  float horizonHaze = exp(-abs(h) * 7.0) * (1.0 - smoothstep(-0.1, 0.45, h));
+  sky += uSunColor * (disc * uSunIntensity + glow * uSunIntensity
+                    + (aureole + wideScatter) * uSunIntensity);
+  sky = mix(sky, mix(sky, uHorizonColor, 0.22), horizonHaze * 0.16);
 
   // Stars (only above horizon, fade near horizon)
   if (uStarAmount > 0.001 && h > 0.02) {
@@ -113,7 +120,7 @@ export class Sky {
     this.hemi = new THREE.HemisphereLight(0xbdd7ee, 0x6b7a52, 0.55);
     scene.add(this.hemi);
 
-    scene.fog = new THREE.FogExp2(0xbdd7ee, 0.0016);
+    scene.fog = new THREE.FogExp2(0xbdd7ee, 0.00145);
 
     // Reusable palette colors
     this._c = {
@@ -218,7 +225,7 @@ export class Sky {
       this.uniforms.uSunIntensity.value *= (1 - dim);
     }
     this.scene.fog.color.copy(fog);
-    let density = (0.0014 + 0.0012 * (1 - dayness)) * fogMult;
+    let density = (0.00135 + 0.00135 * (1 - dayness)) * fogMult;
     // Indoors: fog vanishes, exterior light recedes, warm interior takes over
     const interior = this.interiorFactor ?? 0;
     if (interior > 0.01) {
