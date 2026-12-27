@@ -46,7 +46,7 @@ export class Engine {
     this.bloom = new UnrealBloomPass(
       new THREE.Vector2(container.clientWidth * this._bloomScale,
         container.clientHeight * this._bloomScale),
-      0.35, 0.6, 0.85);
+      0.52, 0.72, 0.76);
     this.composer.addPass(this.bloom);
     this.composer.addPass(new OutputPass());
     // Grade after OutputPass so we work in display space
