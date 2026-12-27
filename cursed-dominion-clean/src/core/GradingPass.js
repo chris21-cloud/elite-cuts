@@ -84,7 +84,7 @@ export class GradingPass extends ShaderPass {
       1.01 - 0.08 * night + 0.01 * duskness,
       0.99 - 0.02 * night - 0.05 * duskness);
     u.uGamma.value = 1.0 + 0.06 * night;
-    u.uSaturation.value = 1.10 - 0.28 * night - 0.22 * dim + 0.10 * duskness - 0.10 * snow;
+    u.uSaturation.value = 1.14 - 0.28 * night - 0.22 * dim + 0.12 * duskness - 0.10 * snow;
     u.uContrast.value = 1.07 - 0.08 * dim + 0.03 * duskness;
     // Dusk pushes the highlight split warmer; storms go cold and flat
     u.uSplitHighlight.value.set(
@@ -95,6 +95,6 @@ export class GradingPass extends ShaderPass {
       0.01 + 0.01 * snow,
       0.045 + 0.02 * night + 0.02 * snow,
       0.09 + 0.06 * night + 0.05 * dim + 0.05 * snow);
-    u.uVignette.value = 0.30 + 0.16 * night + 0.10 * dim;
+    u.uVignette.value = 0.34 + 0.16 * night + 0.10 * dim;
   }
 }
