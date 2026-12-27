@@ -1,5 +1,6 @@
 import * as THREE from 'three';
 import { fbm2D, ridgedFbm2D } from '../util/noise.js';
+import { makeGroundPBR } from './PBRTextures.js';
 
 // Heightfield terrain around the academy. Height sampling is a pure function
 // so gameplay code (player collision, prop scattering) can query it anywhere.
@@ -97,10 +98,12 @@ export class Terrain {
     geo.computeVertexNormals();
 
     const mat = new THREE.MeshStandardMaterial({
+      ...makeGroundPBR(),
       vertexColors: true,
       roughness: 0.93,
       metalness: 0.0,
     });
+    mat.normalScale.set(0.22, 0.22);
     // High-frequency albedo variation so the ground never reads as smooth gradients
     mat.onBeforeCompile = (shader) => {
       shader.uniforms.uWet = { value: 0 };
