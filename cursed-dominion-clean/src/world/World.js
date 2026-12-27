@@ -7,6 +7,7 @@ import { Water } from './Water.js';
 import { Settlements } from './Settlements.js';
 import { Cavern, CAVERN } from './Cavern.js';
 import { Classroom, MovingStair } from './Classroom.js';
+import { ProceduralPOIs } from './ProceduralPOIs.js';
 import { resolveCapsuleColliders, ledgeHeight } from '../util/collisionMath.js';
 
 // Aggregates all world content and provides collision queries for gameplay.
@@ -32,12 +33,14 @@ export class World {
         },
       ],
       [...this.settlements.clearings, { x: CAVERN.x, z: CAVERN.z, r: CAVERN.r + 14 }]);
+    this.proceduralPOIs = new ProceduralPOIs(scene,
+      [...this.settlements.clearings, { x: CAVERN.x, z: CAVERN.z, r: CAVERN.r + 14 }]);
     this.water = new Water(scene);
 
     this.colliders = [
       ...this.castle.colliders, ...this.settlements.colliders,
       ...this.cavern.colliders, ...this.classroom.colliders,
-      ...this.vegetation.colliders,
+      ...this.vegetation.colliders, ...this.proceduralPOIs.colliders,
     ];
     // Spatial hash for colliders so per-frame queries stay cheap.
     this.cellSize = 24;
@@ -150,6 +153,7 @@ export class World {
     }
     this.sky.update(dt, elapsed, weather);
     this.vegetation.update(dt, elapsed, playerPos);
+    this.proceduralPOIs.update(dt, elapsed);
     this.water.update(dt, elapsed);
     this.castle.update(dt, elapsed, playerPos);
     this.settlements.update(dt, elapsed);
